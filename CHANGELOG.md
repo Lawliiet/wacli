@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sync: add `--webhook-secret-file` to read the webhook HMAC secret from a private file instead of the process list.
+
 ## 0.24.0 - 2026-10-21
 
 - Send: quote file, voice, and sticker replies with stored text or media content, resolve phone/LID identities, and reject missing or unusable direct-chat quote targets before upload. Thanks @larskluge (#506).
