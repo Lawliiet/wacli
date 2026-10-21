@@ -5,6 +5,7 @@
 - Sync: add `--webhook-secret-file` to read the webhook HMAC secret from a private file instead of the process list.
 - Sync: keep an incoming 1:1 revoke or edit in the sender's chat and direction instead of filing it under your own chat as a sent message, so the original message is tombstoned or updated.
 - Store: add `store repair-revokes` (dry run by default) to move revokes that older versions filed under your own chat onto the original messages, keeping their text and media.
+- Chats: mirror WhatsApp chat lists (labels and favorites) into the local store and add read-only `lists`, `lists members`, `lists sync`, and `chats list --list`.
 
 ## 0.24.0 - 2026-10-21
 
