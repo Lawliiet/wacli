@@ -111,7 +111,8 @@ func (a *App) addSyncEventHandler(ctx context.Context, opts SyncOptions, message
 			a.handleLiveCallEvent(ctx, v)
 		case *events.AppState, *events.Star, *events.DeleteForMe,
 			*events.Archive, *events.UnarchiveChatsSetting, *events.Pin, *events.Mute, *events.MarkChatAsRead,
-			*events.Contact:
+			*events.Contact,
+			*events.LabelEdit, *events.LabelAssociationChat:
 			lastEvent.Store(nowUTC().UnixNano())
 			if limits != nil {
 				limits.appStatePending.Add(1)
@@ -400,6 +401,11 @@ func (a *App) persistAppStateEvent(ctx context.Context, evt any, tracker *appSta
 	switch v := evt.(type) {
 	case *events.AppState:
 		err = a.handleLiveCallEvent(ctx, v)
+		if favErr := a.handleFavoritesEvent(ctx, v); err == nil {
+			err = favErr
+		}
+	case *events.LabelEdit, *events.LabelAssociationChat:
+		err = a.handleChatListEvent(ctx, v)
 	case *events.Star:
 		err = a.handleStarEvent(ctx, v)
 	case *events.DeleteForMe:
@@ -426,7 +432,12 @@ func appStateCollectionsForEvent(evt any) []appstate.WAPatchName {
 		return []appstate.WAPatchName{appstate.WAPatchRegularHigh}
 	case *events.Contact:
 		return []appstate.WAPatchName{appstate.WAPatchCriticalUnblockLow}
+	case *events.LabelEdit, *events.LabelAssociationChat:
+		return []appstate.WAPatchName{appstate.WAPatchRegular}
 	case *events.AppState:
+		if v != nil && v.SyncActionValue != nil && v.GetFavoritesAction() != nil {
+			return []appstate.WAPatchName{appstate.WAPatchRegularHigh}
+		}
 		if v == nil || v.SyncActionValue == nil || (v.GetCallLogAction() == nil && v.GetDeleteIndividualCallLog() == nil) {
 			return nil
 		}
