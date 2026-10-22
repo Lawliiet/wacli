@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Sync: add `--webhook-secret-file` to read the webhook HMAC secret from a private file instead of the process list.
+- Sync: keep an incoming 1:1 revoke or edit in the sender's chat and direction instead of filing it under your own chat as a sent message, so the original message is tombstoned or updated.
 
 ## 0.24.0 - 2026-10-21
 
