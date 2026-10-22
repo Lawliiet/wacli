@@ -481,6 +481,9 @@ func (d *DB) ensureSchema() error {
 		return fmt.Errorf("create schema_migrations table: %w", err)
 	}
 
+	if err := reconcileForkMigrations(d); err != nil {
+		return err
+	}
 	if err := reconcilePreReleaseRetrievalMigrations(d); err != nil {
 		return err
 	}

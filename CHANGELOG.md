@@ -7,6 +7,7 @@
 - Sync: keep an incoming 1:1 revoke or edit in the sender's chat and direction instead of filing it under your own chat as a sent message, so the original message is tombstoned or updated.
 - Store: add `store repair-revokes` (dry run by default) to move revokes that older versions filed under your own chat onto the original messages, keeping their text and media.
 - Chats: mirror WhatsApp chat lists (labels and favorites) into the local store and add read-only `lists`, `lists members`, `lists sync`, and `chats list --list`.
+- Store: stores that recorded chat lists and media auto downloads as migrations 30 and 31 (0.21-based fork builds) are moved to 34 and 35 on open, so upstream's 30 and 31 run instead of being skipped.
 
 ## 0.24.0 - 2026-10-21
 
