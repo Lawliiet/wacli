@@ -17,6 +17,7 @@ Read when: you need the user-facing command map, global flags, store model, or l
 - Use `--full` to avoid table truncation.
 - Write commands acquire the store lock; use `--lock-wait DURATION` to wait.
 - Use `--read-only` or `WACLI_READONLY=1` to reject commands that write WhatsApp or local state.
+- Use `--proxy socks5://host:port` (or `http(s)://`, or `WACLI_PROXY`) to send every WhatsApp connection (websocket, media) through a proxy. A proxy that is down fails the connection; wacli never falls back to a direct one.
 - Use `WACLI_MEDIA_ROOTS` to confine which local files send commands may upload (see [send](send.md#files)).
 - Use `sync --max-messages`, `sync --max-db-size`, `WACLI_SYNC_MAX_MESSAGES`, or `WACLI_SYNC_MAX_DB_SIZE` to bound local history growth.
 - Use `store cleanup`, `chats cleanup`, and `groups prune` to preview and remove stale local rows after sync has already stored them.

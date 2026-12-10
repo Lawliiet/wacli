@@ -50,6 +50,7 @@ type rootFlags struct {
 	timeout    time.Duration
 	readOnly   bool
 	lockWait   time.Duration
+	proxy      string
 }
 
 func execute(args []string) error {
@@ -76,6 +77,7 @@ func execute(args []string) error {
 	rootCmd.PersistentFlags().DurationVar(&flags.timeout, "timeout", 5*time.Minute, "command timeout (non-sync commands)")
 	rootCmd.PersistentFlags().DurationVar(&flags.lockWait, "lock-wait", 0, "wait for the store lock before failing (write commands)")
 	rootCmd.PersistentFlags().BoolVar(&flags.readOnly, "read-only", false, "reject commands that intentionally write WhatsApp or the local store (or set WACLI_READONLY=1)")
+	rootCmd.PersistentFlags().StringVar(&flags.proxy, "proxy", "", "send every WhatsApp connection through this proxy: socks5://host:port or http(s)://host:port (or set WACLI_PROXY); never falls back to a direct connection")
 
 	rootCmd.AddCommand(newVersionCmd())
 	rootCmd.AddCommand(newAccountsCmd(&flags))
@@ -119,6 +121,9 @@ func writeRootError(flags rootFlags, err error) {
 }
 
 func newApp(ctx context.Context, flags *rootFlags, needLock bool, allowUnauthed bool) (*app.App, *lock.Lock, error) {
+	if err := wa.ValidateProxy(flags.proxyAddress()); err != nil {
+		return nil, nil, err
+	}
 	storeDir, err := resolveStoreDir(flags)
 	if err != nil {
 		return nil, nil, err
@@ -139,6 +144,7 @@ func newApp(ctx context.Context, flags *rootFlags, needLock bool, allowUnauthed 
 		Events:        out.NewEventWriter(os.Stderr, flags.events),
 		AllowUnauthed: allowUnauthed,
 		ReadOnly:      flags.isReadOnly(),
+		Proxy:         flags.proxyAddress(),
 	})
 	if err != nil {
 		if lk != nil {
@@ -187,6 +193,14 @@ func resolveStoreDir(flags *rootFlags) (string, error) {
 	}
 	storeDir, _ = filepath.Abs(storeDir)
 	return storeDir, nil
+}
+
+// proxyAddress is --proxy, else WACLI_PROXY.
+func (f *rootFlags) proxyAddress() string {
+	if f != nil && strings.TrimSpace(f.proxy) != "" {
+		return strings.TrimSpace(f.proxy)
+	}
+	return strings.TrimSpace(os.Getenv("WACLI_PROXY"))
 }
 
 func (f *rootFlags) isReadOnly() bool {

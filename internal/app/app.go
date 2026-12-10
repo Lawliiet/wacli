@@ -114,6 +114,8 @@ type Options struct {
 	Events        *out.EventWriter
 	AllowUnauthed bool
 	ReadOnly      bool
+	// Proxy for every connection to WhatsApp (see wa.Options.Proxy).
+	Proxy string
 }
 
 type App struct {
@@ -179,7 +181,7 @@ func (a *App) OpenWA() error {
 	}
 	if a.wa == nil {
 		sessionPath := filepath.Join(a.opts.StoreDir, "session.db")
-		cli, err := wa.New(wa.Options{StorePath: sessionPath, KeyStateStore: a.db})
+		cli, err := wa.New(wa.Options{StorePath: sessionPath, KeyStateStore: a.db, Proxy: a.opts.Proxy})
 		if err != nil {
 			return err
 		}

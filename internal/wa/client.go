@@ -27,6 +27,11 @@ type Options struct {
 	StorePath string
 	// The application owns durable, account-scoped key recovery metadata.
 	KeyStateStore AppStateKeyStateStore
+	// Proxy, when set, carries every connection to WhatsApp: the websocket,
+	// media uploads and downloads. socks5://host:port or http(s)://host:port.
+	// A proxy that is down fails the connection; it never falls back to a
+	// direct one. Empty keeps whatsmeow's default (the https_proxy variable).
+	Proxy string
 }
 
 type Client struct {
@@ -44,6 +49,9 @@ func New(opts Options) (*Client, error) {
 	// Reject paths that could inject SQLite URI parameters (#177, mirror of #59).
 	if strings.ContainsAny(opts.StorePath, "?#") {
 		return nil, fmt.Errorf("StorePath must not contain '?' or '#'")
+	}
+	if err := ValidateProxy(opts.Proxy); err != nil {
+		return nil, err
 	}
 	c := &Client{opts: opts}
 	if err := c.init(); err != nil {

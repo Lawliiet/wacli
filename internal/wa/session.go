@@ -68,6 +68,9 @@ func (c *Client) init() (err error) {
 	// Let whatsmeow own bounded primary-device retries and cancellation for
 	// eligible decryption failures.
 	c.client.AutomaticMessageRerequestFromPhone = true
+	if err := c.applyProxy(c.opts.Proxy); err != nil {
+		return err
+	}
 	c.container = container
 	return nil
 }
